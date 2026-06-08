@@ -684,6 +684,8 @@ final class KnowledgeBase {
             return "ollama|\(settings.ollamaBaseURL)|\(settings.ollamaEmbedModel)|n1"
         case .openAICompatible:
             return "openAI|\(settings.openAIEmbedBaseURL)|\(settings.openAIEmbedModel)|n1"
+        case .databricks:
+            return "databricks|\(settings.databricksWorkspaceURL)|\(settings.databricksEmbedModel)|n1"
         }
     }
 
@@ -711,7 +713,25 @@ final class KnowledgeBase {
                 model: settings.openAIEmbedModel,
                 apiKey: settings.openAIEmbedApiKey
             )
+        case .databricks:
+            return try await ollamaEmbedClient.embed(
+                texts: texts,
+                baseURL: Self.databricksEmbedBaseURL(workspaceURL: settings.databricksWorkspaceURL),
+                model: settings.databricksEmbedModel,
+                apiKey: settings.databricksToken
+            )
         }
+    }
+
+    /// Append `/serving-endpoints` to the workspace URL so `OllamaEmbedClient` produces
+    /// the Databricks-compatible `<workspace>/serving-endpoints/embeddings` path.
+    private static func databricksEmbedBaseURL(workspaceURL: String) -> String {
+        let trimmed = workspaceURL.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.hasSuffix("/serving-endpoints") {
+            return trimmed
+        }
+        return trimmed + "/serving-endpoints"
     }
 
     // MARK: - Embedding Batches

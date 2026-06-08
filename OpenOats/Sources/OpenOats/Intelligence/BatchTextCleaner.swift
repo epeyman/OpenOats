@@ -117,6 +117,16 @@ final class BatchTextCleaner {
             baseURL = openAIURL
             model = settings.openAILLMModel
             transport = settings.activeLLMTransport
+        case .databricks:
+            apiKey = settings.activeLLMApiKey
+            guard let dbURL = OpenRouterClient.databricksChatCompletionsURL(from: settings.databricksWorkspaceURL) else {
+                error = "Invalid Databricks workspace URL: \(settings.databricksWorkspaceURL)"
+                isCleaningUp = false
+                return records
+            }
+            baseURL = dbURL
+            model = settings.databricksLLMModel
+            transport = settings.activeLLMTransport
         }
 
         let chunks = Self.chunkRecords(records)

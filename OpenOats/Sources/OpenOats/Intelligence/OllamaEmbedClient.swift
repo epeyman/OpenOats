@@ -19,7 +19,10 @@ actor OllamaEmbedClient {
     func embed(texts: [String], baseURL: String, model: String, apiKey: String? = nil) async throws -> [[Float]] {
         let providerName = apiKey != nil ? "OpenAI Compatible" : "Ollama"
         let normalized = Self.normalizeBaseURL(baseURL)
-        guard let url = URL(string: normalized + "/v1/embeddings") else {
+        // Databricks Model Serving exposes embeddings at `<workspace>/serving-endpoints/embeddings`
+        // (no `/v1/` prefix). Detect that shape so callers can pass the same base URL as the LLM.
+        let suffix = normalized.hasSuffix("/serving-endpoints") ? "/embeddings" : "/v1/embeddings"
+        guard let url = URL(string: normalized + suffix) else {
             throw EmbedClientError.invalidURL(provider: providerName)
         }
 

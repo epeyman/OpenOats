@@ -22,13 +22,14 @@ final class AppSettingsTests: XCTestCase {
 
     func testLLMProviderAllCases() {
         let cases = LLMProvider.allCases
-        XCTAssertEqual(cases.count, 6)
+        XCTAssertEqual(cases.count, 7)
         XCTAssertTrue(cases.contains(.openRouter))
         XCTAssertTrue(cases.contains(.openAI))
         XCTAssertTrue(cases.contains(.anthropic))
         XCTAssertTrue(cases.contains(.ollama))
         XCTAssertTrue(cases.contains(.openAICompatible))
         XCTAssertTrue(cases.contains(.mlx))
+        XCTAssertTrue(cases.contains(.databricks))
     }
 
     func testLLMProviderDisplayNames() {
@@ -38,6 +39,7 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(LLMProvider.ollama.displayName, "Ollama")
         XCTAssertEqual(LLMProvider.openAICompatible.displayName, "OpenAI Compatible")
         XCTAssertEqual(LLMProvider.mlx.displayName, "MLX")
+        XCTAssertEqual(LLMProvider.databricks.displayName, "Databricks FMAPI")
     }
 
     func testLLMProviderRawValues() {
@@ -47,6 +49,7 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(LLMProvider.ollama.rawValue, "ollama")
         XCTAssertEqual(LLMProvider.openAICompatible.rawValue, "openAICompatible")
         XCTAssertEqual(LLMProvider.mlx.rawValue, "mlx")
+        XCTAssertEqual(LLMProvider.databricks.rawValue, "databricks")
     }
 
     func testLLMProviderIdentifiable() {
@@ -116,13 +119,14 @@ final class AppSettingsTests: XCTestCase {
 
     func testEmbeddingProviderAllCases() {
         let cases = EmbeddingProvider.allCases
-        XCTAssertEqual(cases.count, 3)
+        XCTAssertEqual(cases.count, 4)
     }
 
     func testEmbeddingProviderDisplayNames() {
         XCTAssertEqual(EmbeddingProvider.voyageAI.displayName, "Voyage AI")
         XCTAssertEqual(EmbeddingProvider.ollama.displayName, "Ollama")
         XCTAssertEqual(EmbeddingProvider.openAICompatible.displayName, "OpenAI Compatible")
+        XCTAssertEqual(EmbeddingProvider.databricks.displayName, "Databricks FMAPI")
     }
 
     func testEmbeddingProviderRoundTrip() {

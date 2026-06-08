@@ -82,6 +82,7 @@ struct SidecastPreset: Decodable {
         "anthropic": .anthropic,
         "ollama": .ollama,
         "openai-compatible": .openAICompatible,
+        "databricks": .databricks,
     ]
 
     @MainActor func apply(to settings: AppSettings) {
@@ -99,6 +100,8 @@ struct SidecastPreset: Decodable {
                     settings.anthropicApiKey = apiKey
                 case .openAICompatible:
                     settings.openAILLMApiKey = apiKey
+                case .databricks:
+                    settings.databricksToken = apiKey
                 case .ollama, .mlx:
                     break
                 }
@@ -114,6 +117,8 @@ struct SidecastPreset: Decodable {
                     settings.ollamaBaseURL = baseURL
                 case .openAICompatible:
                     settings.openAILLMBaseURL = baseURL
+                case .databricks:
+                    settings.databricksWorkspaceURL = baseURL
                 case .openRouter, .mlx:
                     break
                 }
@@ -133,6 +138,8 @@ struct SidecastPreset: Decodable {
                     settings.openAILLMModel = model
                 case .mlx:
                     settings.mlxModel = model
+                case .databricks:
+                    settings.databricksLLMModel = model
                 }
             }
         }

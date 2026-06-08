@@ -501,6 +501,8 @@ final class WizardViewModel {
             hasConfiguredLLM = !settings.anthropicApiKey.isEmpty
         case .ollama, .mlx, .openAICompatible:
             hasConfiguredLLM = true
+        case .databricks:
+            hasConfiguredLLM = !settings.databricksToken.isEmpty
         }
 
         intent = hasConfiguredLLM
@@ -517,7 +519,7 @@ final class WizardViewModel {
         switch settings.llmProvider {
         case .ollama:
             privacy = .local
-        case .openRouter, .openAI, .anthropic, .mlx, .openAICompatible:
+        case .openRouter, .openAI, .anthropic, .mlx, .openAICompatible, .databricks:
             privacy = .cloud
         }
     }

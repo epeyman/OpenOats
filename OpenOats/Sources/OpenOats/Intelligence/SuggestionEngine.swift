@@ -229,6 +229,8 @@ final class SuggestionEngine {
             guard !settings.anthropicApiKey.isEmpty, llmBaseURL(forRealtime: true) != nil else { return }
         case .ollama, .mlx, .openAICompatible:
             guard llmBaseURL(forRealtime: true) != nil else { return }
+        case .databricks:
+            guard !settings.databricksToken.isEmpty, llmBaseURL(forRealtime: true) != nil else { return }
         }
 
         triggerBackgroundStateUpdate()
@@ -507,6 +509,7 @@ final class SuggestionEngine {
         case .ollama: settings.ollamaLLMModel
         case .mlx: settings.mlxModel
         case .openAICompatible: settings.openAILLMModel
+        case .databricks: settings.databricksLLMModel
         }
     }
 
@@ -521,6 +524,8 @@ final class SuggestionEngine {
         case .mlx: nil
         case .openAICompatible:
             settings.openAILLMApiKey.isEmpty ? nil : settings.openAILLMApiKey
+        case .databricks:
+            settings.databricksToken.isEmpty ? nil : settings.databricksToken
         }
     }
 
@@ -537,6 +542,8 @@ final class SuggestionEngine {
             return OpenRouterClient.chatCompletionsURL(from: settings.mlxBaseURL)
         case .openAICompatible:
             return OpenRouterClient.chatCompletionsURL(from: settings.openAILLMBaseURL)
+        case .databricks:
+            return OpenRouterClient.databricksChatCompletionsURL(from: settings.databricksWorkspaceURL)
         }
     }
 

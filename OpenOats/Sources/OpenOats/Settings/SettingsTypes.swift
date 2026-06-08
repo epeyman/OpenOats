@@ -299,6 +299,7 @@ enum LLMProvider: String, CaseIterable, Identifiable {
     case ollama
     case mlx
     case openAICompatible
+    case databricks
 
     var id: String { rawValue }
 
@@ -310,6 +311,7 @@ enum LLMProvider: String, CaseIterable, Identifiable {
         case .ollama: "Ollama"
         case .mlx: "MLX"
         case .openAICompatible: "OpenAI Compatible"
+        case .databricks: "Databricks FMAPI"
         }
     }
 }
@@ -472,6 +474,7 @@ enum EmbeddingProvider: String, CaseIterable, Identifiable {
     case voyageAI
     case ollama
     case openAICompatible
+    case databricks
 
     var id: String { rawValue }
 
@@ -480,6 +483,7 @@ enum EmbeddingProvider: String, CaseIterable, Identifiable {
         case .voyageAI: "Voyage AI"
         case .ollama: "Ollama"
         case .openAICompatible: "OpenAI Compatible"
+        case .databricks: "Databricks FMAPI"
         }
     }
 }

@@ -391,6 +391,8 @@ final class SidecastEngine {
             return !settings.anthropicApiKey.isEmpty && llmBaseURL != nil
         case .ollama, .mlx, .openAICompatible:
             return llmBaseURL != nil
+        case .databricks:
+            return !settings.databricksToken.isEmpty && llmBaseURL != nil
         }
     }
 
@@ -405,6 +407,8 @@ final class SidecastEngine {
         case .mlx: nil
         case .openAICompatible:
             settings.openAILLMApiKey.isEmpty ? nil : settings.openAILLMApiKey
+        case .databricks:
+            settings.databricksToken.isEmpty ? nil : settings.databricksToken
         }
     }
 
@@ -426,6 +430,8 @@ final class SidecastEngine {
             OpenRouterClient.chatCompletionsURL(from: settings.mlxBaseURL)
         case .openAICompatible:
             OpenRouterClient.chatCompletionsURL(from: settings.openAILLMBaseURL)
+        case .databricks:
+            OpenRouterClient.databricksChatCompletionsURL(from: settings.databricksWorkspaceURL)
         }
     }
 }

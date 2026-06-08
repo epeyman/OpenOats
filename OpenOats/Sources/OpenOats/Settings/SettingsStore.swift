@@ -332,6 +332,59 @@ final class SettingsStore {
         }
     }
 
+    // MARK: - Databricks FMAPI
+
+    @ObservationIgnored nonisolated(unsafe) private var _databricksWorkspaceURL: String
+    var databricksWorkspaceURL: String {
+        get { access(keyPath: \.databricksWorkspaceURL); return _databricksWorkspaceURL }
+        set {
+            withMutation(keyPath: \.databricksWorkspaceURL) {
+                _databricksWorkspaceURL = newValue
+                defaults.set(newValue, forKey: "databricksWorkspaceURL")
+            }
+        }
+    }
+
+    @ObservationIgnored nonisolated(unsafe) private var _databricksToken: String
+    var databricksToken: String {
+        get {
+            access(keyPath: \.databricksToken)
+            return loadSecretIfNeeded(key: "databricksToken", currentValue: _databricksToken) {
+                _databricksToken = $0
+            }
+        }
+        set {
+            withMutation(keyPath: \.databricksToken) {
+                let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
+                _databricksToken = trimmed
+                markSecretLoaded("databricksToken")
+                secretStore.save(key: "databricksToken", value: trimmed)
+            }
+        }
+    }
+
+    @ObservationIgnored nonisolated(unsafe) private var _databricksLLMModel: String
+    var databricksLLMModel: String {
+        get { access(keyPath: \.databricksLLMModel); return _databricksLLMModel }
+        set {
+            withMutation(keyPath: \.databricksLLMModel) {
+                _databricksLLMModel = newValue
+                defaults.set(newValue, forKey: "databricksLLMModel")
+            }
+        }
+    }
+
+    @ObservationIgnored nonisolated(unsafe) private var _databricksEmbedModel: String
+    var databricksEmbedModel: String {
+        get { access(keyPath: \.databricksEmbedModel); return _databricksEmbedModel }
+        set {
+            withMutation(keyPath: \.databricksEmbedModel) {
+                _databricksEmbedModel = newValue
+                defaults.set(newValue, forKey: "databricksEmbedModel")
+            }
+        }
+    }
+
     @ObservationIgnored nonisolated(unsafe) private var _selectedModel: String
     var selectedModel: String {
         get { access(keyPath: \.selectedModel); return _selectedModel }
@@ -1306,6 +1359,13 @@ final class SettingsStore {
         self._openAIEmbedBaseURL = defaults.string(forKey: "openAIEmbedBaseURL") ?? "http://localhost:8080"
         self._openAIEmbedApiKey = ""
         self._openAIEmbedModel = defaults.string(forKey: "openAIEmbedModel") ?? "text-embedding-3-small"
+        self._databricksWorkspaceURL = defaults.string(forKey: "databricksWorkspaceURL")
+            ?? "https://fevm-peymandemoaws.cloud.databricks.com"
+        self._databricksToken = ""
+        self._databricksLLMModel = defaults.string(forKey: "databricksLLMModel")
+            ?? "databricks-claude-sonnet-4"
+        self._databricksEmbedModel = defaults.string(forKey: "databricksEmbedModel")
+            ?? "databricks-gte-large-en"
         self._selectedModel = defaults.string(forKey: "selectedModel") ?? "google/gemini-3-flash-preview"
         self._defaultNotesTemplateID = Self.normalizeDefaultNotesTemplateID(
             defaults.string(forKey: "defaultNotesTemplateID").flatMap(UUID.init(uuidString:))
@@ -1507,6 +1567,8 @@ final class SettingsStore {
             mlxModel
         case .openAICompatible:
             openAILLMModel
+        case .databricks:
+            databricksLLMModel
         }
     }
 
@@ -1529,6 +1591,9 @@ final class SettingsStore {
             return OpenRouterClient.chatCompletionsURL(from: mlxBaseURL) != nil
         case .openAICompatible:
             return OpenRouterClient.chatCompletionsURL(from: openAILLMBaseURL) != nil
+        case .databricks:
+            return !databricksToken.isEmpty
+                && OpenRouterClient.databricksChatCompletionsURL(from: databricksWorkspaceURL) != nil
         }
     }
 
@@ -1547,6 +1612,7 @@ final class SettingsStore {
         case .ollama: return realtimeOllamaModel.isEmpty ? ollamaLLMModel : realtimeOllamaModel
         case .mlx: return mlxModel
         case .openAICompatible: return openAILLMModel
+        case .databricks: return databricksLLMModel
         }
     }
 
@@ -1566,6 +1632,8 @@ final class SettingsStore {
             nil
         case .openAICompatible:
             openAILLMApiKey.isEmpty ? nil : openAILLMApiKey
+        case .databricks:
+            databricksToken.isEmpty ? nil : databricksToken
         }
     }
 
@@ -1583,6 +1651,8 @@ final class SettingsStore {
             OpenRouterClient.chatCompletionsURL(from: mlxBaseURL)
         case .openAICompatible:
             OpenRouterClient.chatCompletionsURL(from: openAILLMBaseURL)
+        case .databricks:
+            OpenRouterClient.databricksChatCompletionsURL(from: databricksWorkspaceURL)
         }
     }
 

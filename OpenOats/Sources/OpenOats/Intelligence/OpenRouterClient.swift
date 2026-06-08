@@ -44,6 +44,70 @@ actor OpenRouterClient {
         return components.url
     }
 
+    /// Builds a Databricks Model Serving chat-completions URL.
+    /// Accepts either a bare workspace host (e.g. `https://<workspace>.cloud.databricks.com`)
+    /// or a URL already including `/serving-endpoints` or `/serving-endpoints/chat/completions`.
+    /// Databricks Model Serving exposes the OpenAI-compatible path at
+    /// `<workspace>/serving-endpoints/chat/completions` (no `/v1/` prefix), with the
+    /// endpoint name passed as the `model` field in the JSON body.
+    static func databricksChatCompletionsURL(from rawBase: String) -> URL? {
+        let trimmed = rawBase.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard var components = URLComponents(string: trimmed),
+              let scheme = components.scheme?.lowercased(),
+              scheme == "http" || scheme == "https",
+              let host = components.host,
+              !host.isEmpty else {
+            return nil
+        }
+
+        var path = components.path
+        while path.hasSuffix("/") {
+            path.removeLast()
+        }
+
+        for suffix in ["/serving-endpoints/chat/completions", "/serving-endpoints"] {
+            if path.hasSuffix(suffix) {
+                path.removeLast(suffix.count)
+                break
+            }
+        }
+
+        components.path = path + "/serving-endpoints/chat/completions"
+        components.query = nil
+        components.fragment = nil
+        return components.url
+    }
+
+    /// Builds a Databricks Model Serving embeddings URL.
+    /// `<workspace>/serving-endpoints/embeddings` — OpenAI-compatible.
+    static func databricksEmbeddingsURL(from rawBase: String) -> URL? {
+        let trimmed = rawBase.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard var components = URLComponents(string: trimmed),
+              let scheme = components.scheme?.lowercased(),
+              scheme == "http" || scheme == "https",
+              let host = components.host,
+              !host.isEmpty else {
+            return nil
+        }
+
+        var path = components.path
+        while path.hasSuffix("/") {
+            path.removeLast()
+        }
+
+        for suffix in ["/serving-endpoints/embeddings", "/serving-endpoints"] {
+            if path.hasSuffix(suffix) {
+                path.removeLast(suffix.count)
+                break
+            }
+        }
+
+        components.path = path + "/serving-endpoints/embeddings"
+        components.query = nil
+        components.fragment = nil
+        return components.url
+    }
+
     /// Builds an Anthropic Messages URL from a user-provided base URL, stripping
     /// trailing `/v1` or `/v1/messages` before appending the canonical path.
     static func anthropicMessagesURL(from rawBase: String) -> URL? {

@@ -111,6 +111,9 @@ actor LiveTranscriptCleaner {
         let openAILLMURL = await MainActor.run { settings.openAILLMBaseURL }
         let openAILLMKey = await MainActor.run { settings.openAILLMApiKey }
         let openAILLMModelName = await MainActor.run { settings.openAILLMModel }
+        let databricksURL = await MainActor.run { settings.databricksWorkspaceURL }
+        let databricksKey = await MainActor.run { settings.databricksToken }
+        let databricksModelName = await MainActor.run { settings.databricksLLMModel }
 
         switch provider {
         case .openRouter:
@@ -162,6 +165,15 @@ actor LiveTranscriptCleaner {
             }
             baseURL = url
             model = openAILLMModelName
+            transport = .chatCompletions
+        case .databricks:
+            apiKey = databricksKey.isEmpty ? nil : databricksKey
+            guard let url = OpenRouterClient.databricksChatCompletionsURL(from: databricksURL) else {
+                await markFailed(utterance.id)
+                return
+            }
+            baseURL = url
+            model = databricksModelName
             transport = .chatCompletions
         }
 

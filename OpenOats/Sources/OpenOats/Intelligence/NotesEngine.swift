@@ -173,6 +173,17 @@ final class NotesEngine {
             baseURL = openAIURL
             model = settings.openAILLMModel
             transport = settings.activeLLMTransport
+        case .databricks:
+            apiKey = settings.activeLLMApiKey
+            guard let dbURL = OpenRouterClient.databricksChatCompletionsURL(from: settings.databricksWorkspaceURL) else {
+                error = "Invalid Databricks workspace URL: \(settings.databricksWorkspaceURL)"
+                isGenerating = false
+                onFinished()
+                return
+            }
+            baseURL = dbURL
+            model = settings.databricksLLMModel
+            transport = settings.activeLLMTransport
         }
 
         let includeCalendarContext = Self.shouldIncludeCalendarContext(
@@ -322,6 +333,8 @@ final class NotesEngine {
             if let baseURL, OpenRouterClient.isLocalHost(baseURL) {
                 return true
             }
+            return allowCloudCalendarContext
+        case .databricks:
             return allowCloudCalendarContext
         }
     }

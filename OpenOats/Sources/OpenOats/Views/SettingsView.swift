@@ -736,6 +736,19 @@ private struct IntelligenceSettingsTab: View {
 
                         TextField("Model", text: $settings.openAILLMModel, prompt: Text("e.g. gpt-4o-mini"))
                             .font(.system(size: 12, design: .monospaced))
+                    case .databricks:
+                        TextField("Workspace URL", text: $settings.databricksWorkspaceURL, prompt: Text("https://<workspace>.cloud.databricks.com"))
+                            .font(.system(size: 12, design: .monospaced))
+
+                        SecureField("Personal Access Token", text: $settings.databricksToken)
+                            .font(.system(size: 12, design: .monospaced))
+
+                        TextField("Serving endpoint", text: $settings.databricksLLMModel, prompt: Text("e.g. databricks-claude-sonnet-4"))
+                            .font(.system(size: 12, design: .monospaced))
+
+                        Text("Uses Databricks Foundation Model APIs via the workspace's Model Serving endpoints. The endpoint name is sent as the OpenAI-compatible `model` field.")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
                     }
                 }
 
@@ -799,6 +812,19 @@ private struct IntelligenceSettingsTab: View {
 
                             TextField("Model", text: $settings.openAIEmbedModel, prompt: Text("e.g. text-embedding-3-small"))
                                 .font(.system(size: 12, design: .monospaced))
+                        case .databricks:
+                            TextField("Workspace URL", text: $settings.databricksWorkspaceURL, prompt: Text("https://<workspace>.cloud.databricks.com"))
+                                .font(.system(size: 12, design: .monospaced))
+
+                            SecureField("Personal Access Token", text: $settings.databricksToken)
+                                .font(.system(size: 12, design: .monospaced))
+
+                            TextField("Embeddings endpoint", text: $settings.databricksEmbedModel, prompt: Text("e.g. databricks-gte-large-en"))
+                                .font(.system(size: 12, design: .monospaced))
+
+                            Text("Shares the workspace URL + token with the Databricks LLM provider. Set both to the same workspace for a single PAT.")
+                                .font(.system(size: 11))
+                                .foregroundStyle(.secondary)
                         }
                     } else {
                         Text("Choose a Knowledge Base folder above to turn on retrieval settings. These controls are only used for Knowledge Base features such as relevant context and suggestions.")
@@ -829,7 +855,7 @@ private struct IntelligenceSettingsTab: View {
                         Text("Optional Ollama model for real-time suggestions. Uses your main model if empty.")
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
-                    case .openAI, .anthropic, .mlx, .openAICompatible:
+                    case .openAI, .anthropic, .mlx, .openAICompatible, .databricks:
                         Text("Real-time suggestions currently reuse the active provider model for this provider.")
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
